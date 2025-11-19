@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>윤릴라 진화 퀘스트</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "맑은 고딕", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #c5e1a5 0, #f1f8e9 40%, #ffffff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game {
+            width: 100%;
+            max-width: 480px;
+            background-color: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.18);
+            padding: 20px 18px 18px;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .badge {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            font-size: 11px;
+            background-color: #7cb342;
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 999px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .avatar {
+            width: 88px;
+            height: 88px;
+            border-radius: 24px;
+            background: radial-gradient(circle at 30% 30%, #ffffff 0, #f5f5f5 40%, #e0e0e0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 46px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.08s;
+        }
+
+        .avatar:active {
+            transform: scale(0.96);
+        }
+
+        .avatar-label {
+            position: absolute;
+            bottom: 4px;
+            right: 6px;
+            font-size: 10px;
+            background-color: rgba(0,0,0,0.65);
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 999px;
+        }
+
+        .title-wrap {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .title {
+            font-size: 19px;
+            font-weight: 800;
+            color: #33691e;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #558b2f;
+        }
+
+        .hint {
+            font-size: 11px;
+            color: #9e9e9e;
+            margin-top: 2px;
+        }
+
+        .status-box {
+            background-color: #f1f8e9;
+            border-radius: 14px;
+            padding: 10px 11px 8px;
+            margin-bottom: 10px;
+            border: 1px solid #c5e1a5;
+            font-size: 12px;
+            color: #455a64;
+        }
+
+        .status-line {
+            margin-bottom: 4px;
+        }
+
+        .status-line strong {
+            color: #33691e;
+        }
+
+        .progress-bar-wrap {
+            margin-top: 4px;
+            background-color: #e0e0e0;
+            border-radius: 999px;
+            overflow: hidden;
+            height: 8px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #aed581, #7cb342);
+            transition: width 0.2s;
+        }
+
+        .quests {
+            background-color: #fafafa;
+            border-radius: 16px;
+            padding: 10px 11px 9px;
+            border: 1px solid #e0e0e0;
+            margin-bottom: 10px;
+        }
+
+        .quests-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #455a64;
+            margin-bottom: 4px;
+        }
+
+        .quest {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            font-size: 12px;
+            margin-bottom: 3px;
+        }
+
+        .quest-check {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 1px solid #b0bec5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #fff;
+            background-color: #eceff1;
+        }
+
+        .quest-check.done {
+            background-color: #8bc34a;
+            border-color: #689f38;
+        }
+
+        .quest-text {
+            flex: 1;
+            color: #546e7a;
+        }
+
+        .quest-text span {
+            color: #33691e;
+            font-weight: 600;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        button {
+            padding: 7px 12px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            white-space: nowrap;
+            transition: filter 0.15s, transform 0.05s, box-shadow 0.15s;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .btn-main {
+            background-color: #8bc34a;
+            color: #1b5e20;
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(139,195,74,0.45);
+        }
+
+        .btn-main:hover {
+            filter: brightness(1.03);
+        }
+
+        .btn-sub {
+            background-color: #e8f5e9;
+            color: #33691e;
+        }
+
+        .log {
+            background-color: #ffffff;
+            border-radius: 14px;
+            padding: 8px 10px 6px;
+            border: 1px dashed #cfd8dc;
+            font-size: 11px;
+            color: #607d8b;
+            max-height: 80px;
+            overflow-y: auto;
+        }
+
+        .log-title {
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .log-line {
+            margin-bottom: 2px;
+        }
+
+        .log-line span {
+            color: #33691e;
+        }
+
+        .ending {
+            margin-top: 6px;
+            font-size: 12px;
+            color: #2e7d32;
+            font-weight: 700;
+            display: none;
+        }
+
+        .sparkle {
+            position: absolute;
+            font-size: 18px;
+            pointer-events: none;
+            animation: pop 0.6s ease-out forwards;
+        }
+
+        @keyframes pop {
+            0%   { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-24px); opacity: 0; }
+        }
+
+        @keyframes evolve-bg {
+            0%   { background: radial-gradient(circle at top, #c5e1a5 0, #f1f8e9 40%, #ffffff 100%); }
+            100% { background: radial-gradient(circle at top, #ffe082 0, #ffe0b2 40%, #fff8e1 100%); }
+        }
+
+        .evolved-body {
+            animation: evolve-bg 0.7s forwards;
+        }
+
+        @media (max-width: 480px) {
+            .game {
+                margin: 0 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game" id="gameCard">
+    <div class="badge" id="badgeText">인간 모드 의심 중</div>
+
+    <div class="header">
+        <div class="avatar" id="avatar">
+            <span id="avatarEmoji">🧑</span>
+            <div class="avatar-label" id="avatarLabel">인간(?) 윤호</div>
+        </div>
+        <div class="title-wrap">
+            <div class="title">윤릴라 진화 퀘스트</div>
+            <div class="subtitle">인간인 척 하는 윤호를 클릭해 정체를 밝혀보자</div>
+            <div class="hint">아바타를 마구 클릭하고, 아래 퀘스트 버튼들을 눌러보세요.</div>
+        </div>
+    </div>
+
+    <div class="status-box">
+        <div class="status-line">
+            <strong>현재 상태 :</strong> <span id="statusText">인간 모드(인 척) 유지 중...</span>
+        </div>
+        <div class="status-line">
+            <strong>진화 게이지 :</strong> <span id="gaugeText">0 / 100</span>
+        </div>
+        <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </div>
+
+    <div class="quests">
+        <div class="quests-title">퀘스트 목록</div>
+
+        <div class="quest">
+            <div class="quest-check" id="q1Check">○</div>
+            <div class="quest-text" id="q1Text">
+                <span>퀘스트 1:</span> 인간인 척 하는 윤호 아바타를 <b>10번</b> 클릭하기
+            </div>
+        </div>
+
+        <div class="quest">
+            <div class="quest-check" id="q2Check">○</div>
+            <div class="quest-text" id="q2Text">
+                <span>퀘스트 2:</span> 윤호의 진짜 속마음 버튼 <b>“바나나 생각하기”</b>를 <b>3번</b> 누르기
+            </div>
+        </div>
+
+        <div class="quest">
+            <div class="quest-check" id="q3Check">○</div>
+            <div class="quest-text" id="q3Text">
+                <span>퀘스트 3:</span> 인간의 외침 대신 <b>“우가우가”</b>를 최소 <b>1번</b> 외치기
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-main" type="button" id="bananaBtn">바나나 생각하기</button>
+        <button class="btn-sub" type="button" id="ugaBtn">우가우가 외치기</button>
+        <button class="btn-sub" type="button" id="resetBtn">다시 인간으로 돌리기</button>
+    </div>
+
+    <div class="log" id="logBox">
+        <div class="log-title">로그</div>
+        <!-- 로그 라인 추가 예정 -->
+    </div>
+
+    <div class="ending" id="endingText">
+        윤릴라 진화 완료! 🦍  
+        이제 이 링크를 윤호에게 보내서, 본인의 진짜 모습을 인정하게 해주세요.
+    </div>
+</div>
+
+<script>
+    // 상태 변수
+    let avatarClickCount = 0;
+    let bananaCount = 0;
+    let ugaCount = 0;
+    let evolved = false;
+
+    const avatar = document.getElementById("avatar");
+    const avatarEmoji = document.getElementById("avatarEmoji");
+    const avatarLabel = document.getElementById("avatarLabel");
+    const statusText = document.getElementById("statusText");
+    const gaugeText = document.getElementById("gaugeText");
+    const progressBar = document.getElementById("progressBar");
+    const logBox = document.getElementById("logBox");
+    const badgeText = document.getElementById("badgeText");
+    const gameCard = document.getElementById("gameCard");
+    const endingText = document.getElementById("endingText");
+
+    const q1Check = document.getElementById("q1Check");
+    const q2Check = document.getElementById("q2Check");
+    const q3Check = document.getElementById("q3Check");
+
+    const bananaBtn = document.getElementById("bananaBtn");
+    const ugaBtn = document.getElementById("ugaBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const q1Goal = 10;
+    const q2Goal = 3;
+    const q3Goal = 1;
+
+    // 로그 추가
+    function addLog(text) {
+        const div = document.createElement("div");
+        div.className = "log-line";
+        div.innerHTML = "▶ <span>" + text + "</span>";
+        logBox.appendChild(div);
+        logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    // 반짝 이펙트
+    function sparkle(x, y) {
+        const span = document.createElement("span");
+        span.className = "sparkle";
+        span.textContent = "✨";
+        span.style.left = x + "px";
+        span.style.top = y + "px";
+        gameCard.appendChild(span);
+        setTimeout(() => span.remove(), 600);
+    }
+
+    // 진화 게이지 계산
+    function updateGauge() {
+        if (evolved) return;
+
+        // 게이지: 각 퀘스트 비중 1/3씩
+        let percent = 0;
+
+        percent += Math.min(avatarClickCount / q1Goal, 1) * (100 / 3);
+        percent += Math.min(bananaCount / q2Goal, 1) * (100 / 3);
+        percent += Math.min(ugaCount / q3Goal, 1) * (100 / 3);
+
+        percent = Math.floor(percent);
+        if (percent > 100) percent = 100;
+
+        gaugeText.textContent = percent + " / 100";
+        progressBar.style.width = percent + "%";
+
+        // 퀘스트 체크 UI
+        if (avatarClickCount >= q1Goal) {
+            q1Check.textContent = "✔";
+            q1Check.classList.add("done");
+        }
+        if (bananaCount >= q2Goal) {
+            q2Check.textContent = "✔";
+            q2Check.classList.add("done");
+        }
+        if (ugaCount >= q3Goal) {
+            q3Check.textContent = "✔";
+            q3Check.classList.add("done");
+        }
+
+        // 진화 조건: 게이지 100%
+        if (percent >= 100 && !evolved) {
+            evolveToGorilla();
+        } else if (!evolved) {
+            statusText.textContent = "인간 모드(인 척)지만, 뭔가 수상해지고 있습니다...";
+        }
+    }
+
+    // 진화 처리
+    function evolveToGorilla() {
+        evolved = true;
+        avatarEmoji.textContent = "🦍";
+        avatarLabel.textContent = "윤릴라 완전체";
+        statusText.textContent = "정체가 들켰다! 윤릴라로 진화했습니다 🦍";
+        badgeText.textContent = "윤릴라 모드 ON";
+        document.body.classList.add("evolved-body");
+        endingText.style.display = "block";
+        addLog("윤호의 진짜 모습이 드러났다… 윤릴라 모드 돌입!");
+    }
+
+    // 초기화
+    function resetGame() {
+        avatarClickCount = 0;
+        bananaCount = 0;
+        ugaCount = 0;
+        evolved = false;
+
+        avatarEmoji.textContent = "🧑";
+        avatarLabel.textContent = "인간(?) 윤호";
+        statusText.textContent = "인간 모드(인 척) 유지 중...";
+        badgeText.textContent = "인간 모드 의심 중";
+        document.body.classList.remove("evolved-body");
+        endingText.style.display = "none";
+
+        q1Check.textContent = "○";
+        q1Check.classList.remove("done");
+        q2Check.textContent = "○";
+        q2Check.classList.remove("done");
+        q3Check.textContent = "○";
+        q3Check.classList.remove("done");
+
+        progressBar.style.width = "0%";
+        gaugeText.textContent = "0 / 100";
+
+        // 로그만 남기고, 리셋 로그 추가
+        addLog("게임을 초기화했습니다. 다시 인간인 척하는 윤호부터 시작합니다.");
+    }
+
+    // 이벤트 바인딩
+    avatar.addEventListener("click", (e) => {
+        if (!evolved) {
+            avatarClickCount++;
+            addLog("윤호 아바타 클릭! (" + avatarClickCount + " / " + q1Goal + ")");
+            const rect = gameCard.getBoundingClientRect();
+            sparkle(e.clientX - rect.left, e.clientY - rect.top);
+            updateGauge();
+        } else {
+            addLog("윤릴라를 또 만지작거렸다… (진화 완료 상태)");
+        }
+    });
+
+    bananaBtn.addEventListener("click", () => {
+        if (!evolved) {
+            bananaCount++;
+            addLog("윤호가 바나나를 생각하기 시작했다… (" + bananaCount + " / " + q2Goal + ")");
+            updateGauge();
+        } else {
+            addLog("윤릴라는 이미 바나나 밖에 생각 안 하는 중.");
+        }
+    });
+
+    ugaBtn.addEventListener("click", () => {
+        ugaCount++;
+        addLog("우가우가 외침! (" + ugaCount + " / " + q3Goal + ")");
+        updateGauge();
+    });
+
+    resetBtn.addEventListener("click", () => {
+        resetGame();
+    });
+
+    // 첫 안내 로그
+    addLog("게임 시작! 아바타를 클릭하고 버튼들을 눌러 윤릴라를 진화시켜 보세요.");
+</script>
+
+</body>
+</html>
